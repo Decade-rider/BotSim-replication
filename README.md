@@ -4,6 +4,32 @@
 
 当前结果覆盖实验 1–3 的两种节点放置方式。只有坏机器人时，两种放置下的全部运行都达到全员转坏。加入纠错机器人后，集中放置仅有 3/225 次在 100 tick 内全员转坏，随机放置为 0/225。原论文报告纠错机器人延缓了全员转坏，并在实验 2 达到了这一终点。**复现与原文的差异同时体现在终点发生率和发生时间上。**
 
+## 仓库目录
+
+| 目录或文件 | 用途 |
+|---|---|
+| [botsim/](botsim/) | 模型实现。读 [model.py](botsim/model.py) 可了解人类和机器人如何生成、消费、传播信息及更新状态。[network.py](botsim/network.py) 构建网络，[params.py](botsim/params.py) 定义默认参数并读取实验配置。 |
+| [configs/](configs/) | 实验 1–5 各有一份 TOML 文件，列出固定参数、机器人比例的变化范围和每组重复次数。例如，[实验 2 配置](configs/exp2_vary_ic_bots.toml) 给出纠错机器人的比例范围。 |
+| [scripts/](scripts/) | 运行与分析入口。[run_single.py](scripts/run_single.py) 运行一次模拟，[run_experiments.py](scripts/run_experiments.py) 按配置批量运行，[paper_figures.py](scripts/paper_figures.py) 从逐次结果绘图。 |
+| [outputs/](outputs/) | 已完成实验的逐次 CSV、统计汇总和图表。各批次的用途见下表。 |
+| [docs/](docs/) | [复现实验说明](docs/replication.md) 记录模型规则、实验参数、完成状态和重跑命令。[historical-ic.patch](docs/historical-ic.patch) 用于复核早期纠错机器人的原创规则。 |
+| [native/](native/) | Windows 批量仿真使用的 C++ 加速内核、构建脚本及[编译说明](native/README.md)。 |
+| [tests/](tests/) | [模型测试](tests/test_model.py) 检查智能体行为与状态更新，[实验测试](tests/test_experiments.py) 检查参数组合、种子和结果输出。 |
+| [pyproject.toml](pyproject.toml)、[uv.lock](uv.lock) | 前者声明 Python 版本和依赖，后者固定复现环境中的依赖版本。 |
+| [CITATION.cff](CITATION.cff)、[LICENSE](LICENSE) | 软件引用信息和复现代码的 MIT 许可证。 |
+
+### 在哪里找实验数据
+
+| `outputs/` 下的位置 | 内容 |
+|---|---|
+| [runs/20261208_ic_correction/](outputs/runs/20261208_ic_correction/) | **下文结果表和图 3 的数据来源。** [clustered/](outputs/runs/20261208_ic_correction/clustered/) 和 [random/](outputs/runs/20261208_ic_correction/random/) 分别保存集中放置和随机放置的实验 1–3。每个目录的 `exp*.csv` 每行对应一次运行，`summary.csv` 按实验汇总，`paper_figures/` 保存图 3 和各比例的均值。 |
+| [runs/20261206_formal/](outputs/runs/20261206_formal/) | 集中放置的历史正式批次，覆盖实验 1–4。实验 2、4 采用修正前的纠错规则。[批次总结](outputs/runs/20261206_formal/实验1至4总结.md) 列出各实验达到终点的次数和均值。 |
+| [runs/20261207_random_exp1_3/](outputs/runs/20261207_random_exp1_3/) | 随机放置的历史批次，保存实验 1–3 的逐次记录。[diagnostics/](outputs/runs/20261207_random_exp1_3/diagnostics/) 包含消息传播路径和网络结构对照。 |
+| [exp1_placement/](outputs/exp1_placement/) | 实验 1 的放置方式对照。[comparison.csv](outputs/exp1_placement/comparison.csv) 按坏机器人比例列出两种放置的结果，以及与论文图 3 读图值的差异。 |
+| [threshold_scan/](outputs/threshold_scan/) | 论文图 5 的阈值敏感性实验，每行记录一个阈值和种子对应的首次过半结果。 |
+
+实验 5 已配置，完整正式批次尚待运行。核对实验 2 的版本差异可读[纠错规则修正前后对照](outputs/runs/20261208_ic_correction/实验2对照.md)。比较 0.05 分别用作重连概率和独立节点对连边概率时的结果，可读[网络对照](outputs/runs/20261207_random_exp1_3/diagnostics/network_p/网络对照.md)。
+
 ## 实验结果
 
 每次运行含 1,000 名人类，观察至全员转坏或第 100 个 tick。下表按实验汇总全部比例，每档比例使用 15 个种子。“首次过半”指处于坏状态的人类首次超过 500 人，“全员转坏”指同一步末 1,000 人全部处于坏状态。时间均值只计入观察到该终点的运行。
@@ -39,11 +65,8 @@ uv run pytest
 uv run python -m scripts.paper_figures --figure3-only --run-dir outputs/runs/20261208_ic_correction/clustered --output-dir outputs/local/clustered
 ```
 
-## 模型、批次与引用
+## 引用与许可
 
-- [复现实验说明](docs/replication.md) 给出四阶段更新规则、五项实验的参数与完成状态，以及从头运行的命令。
-- [历史正式批次](outputs/runs/20261206_formal/实验1至4总结.md) 包含旧纠错规则的实验 2、4。实验 5 已配置，完整正式批次尚待运行。[规则修正前后对照](outputs/runs/20261208_ic_correction/实验2对照.md)
-- [网络诊断](outputs/runs/20261207_random_exp1_3/diagnostics/network_p/网络对照.md) 比较了将 0.05 用作小世界重连概率和独立节点对连边概率的结果。[阈值扫描](outputs/threshold_scan/) 记录了计算论文图 5 的独立实验。
-- 引用原模型时使用 Ng 与 Carley 的论文。引用本仓库的重建代码或模拟数据时，请注明复现作者 `Decade-rider` 及所用提交。GitHub 的 “Cite this repository” 可读取[软件引用信息](CITATION.cff)。
+引用原模型时使用 Ng 与 Carley 的论文。引用本仓库的重建代码或模拟数据时，请注明复现作者 `Decade-rider` 及所用提交。GitHub 的 “Cite this repository” 可读取[软件引用信息](CITATION.cff)。
 
 本项目的复现代码及配套软件文档采用 MIT 许可证。分发代码或其实质性部分时，请保留版权声明与许可文本。[LICENSE](LICENSE)
