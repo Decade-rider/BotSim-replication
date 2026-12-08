@@ -1,0 +1,10 @@
+seed,Step,bad_human_majority_tick,all_bad_tick,n_good_humans,n_bad_humans,rule
+1001,100,9,,71,929,correction_and_generation
+1001,100,9,,53,947,correction_only
+1001,14,9,14.0,0,1000,generation_only
+2001,100,9,,68,932,correction_and_generation
+2001,100,9,,53,947,correction_only
+2001,18,9,18.0,0,1000,generation_only
+3001,100,9,,54,946,correction_and_generation
+3001,100,9,,68,932,correction_only
+3001,14,9,14.0,0,1000,generation_only

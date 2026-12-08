@@ -1,0 +1,49 @@
+# BotSim 计算复现
+
+本项目用 Python、Mesa 和 NetworkX 重建 BotSim，研究社交网络中三类机器人如何改变人类智能体转入坏状态的时间。原模型由 Lynnette Hui Xian Ng 和 Kathleen M. Carley 用 NetLogo 实现，发表于 *Journal of Artificial Societies and Social Simulation* 29(1), 4 (2026)。[原论文](https://www.jasss.org/29/1/4.html)
+
+当前结果覆盖实验 1–3 的两种节点放置方式。只有坏机器人时，两种放置下的全部运行都达到全员转坏。加入纠错机器人后，集中放置仅有 3/225 次在 100 tick 内全员转坏，随机放置为 0/225。原论文报告纠错机器人延缓了全员转坏，并在实验 2 达到了这一终点。**复现与原文的差异同时体现在终点发生率和发生时间上。**
+
+## 实验结果
+
+每次运行含 1,000 名人类，观察至全员转坏或第 100 个 tick。下表按实验汇总全部比例，每档比例使用 15 个种子。“首次过半”指处于坏状态的人类首次超过 500 人，“全员转坏”指同一步末 1,000 人全部处于坏状态。时间均值只计入观察到该终点的运行。
+
+| 实验 | 节点放置 | 运行数 | 首次过半次数 | 过半均值（tick） | 全员转坏次数 | 全坏均值（tick） |
+|---|---|---:|---:|---:|---:|---:|
+| 1 · 改变坏机器人比例 | 集中 | 150 | 150 | 10.85 | 150 | 20.83 |
+| | 随机 | 150 | 150 | 7.87 | 150 | 12.00 |
+| 2 · 改变纠错机器人比例 | 集中 | 225 | 225 | 13.82 | 3 | 23.67 |
+| | 随机 | 225 | 225 | 9.84 | 0 | — |
+| 3 · 改变好机器人比例 | 集中 | 300 | 300 | 14.12 | 27 | 37.59 |
+| | 随机 | 300 | 300 | 9.71 | 97 | 23.52 |
+
+论文表 3 中，实验 1 首次过半和全员转坏分别为 13.51、22.82 tick。集中放置的两个均值均更接近论文。实验 3 中，原文报告好机器人与坏机器人的比例达到 1.6 后，坏状态人类未过半。本次复现中，两种放置各有 75 次运行落在该区间，全部达到过半。[论文表 3](https://www.jasss.org/29/1/4.html) · [集中放置逐次数据](outputs/runs/20261208_ic_correction/clustered/) · [随机放置逐次数据](outputs/runs/20261208_ic_correction/random/)
+
+![集中放置下，三类机器人各比例对应的过半与全员转坏时间](outputs/runs/20261208_ic_correction/clustered/paper_figures/figure3.png)
+
+图中点为达到终点的运行均值，曲线描述点的变化趋势。三个横坐标分别为坏机器人/人类、纠错机器人/坏机器人、好机器人/坏机器人。图 3 展示各自比例在 0–1 的部分，上表则覆盖完整实验范围。[随机放置图 3](outputs/runs/20261208_ic_correction/random/paper_figures/figure3.png) · [各比例有效运行数](outputs/runs/20261208_ic_correction/clustered/paper_figures/figure3_means.csv)
+
+## 从一次模拟开始
+
+在仓库根目录执行下列命令。复现实验使用 Python 3.13.6，依赖版本由 `uv.lock` 固定。[uv 安装指南](https://docs.astral.sh/uv/getting-started/installation/)
+
+```shell
+uv sync --locked --python 3.13
+uv run python -m scripts.run_single --alpha1 0.2 --seed 42
+uv run pytest
+```
+
+单次运行输出两个终点及结束时的好、坏状态人数，加上 `--verbose` 可查看逐 tick 人数。以下命令直接从随仓发布的逐次 CSV 重绘图 3，输出 PNG、PDF 和条件均值表。将 `clustered` 改为 `random` 即可重绘随机放置结果。
+
+```shell
+uv run python -m scripts.paper_figures --figure3-only --run-dir outputs/runs/20261208_ic_correction/clustered --output-dir outputs/local/clustered
+```
+
+## 模型、批次与引用
+
+- [复现实验说明](docs/replication.md) 给出四阶段更新规则、五项实验的参数与完成状态，以及从头运行的命令。
+- [历史正式批次](outputs/runs/20261206_formal/实验1至4总结.md) 包含旧纠错规则的实验 2、4。实验 5 已配置，完整正式批次尚待运行。[规则修正前后对照](outputs/runs/20261208_ic_correction/实验2对照.md)
+- [网络诊断](outputs/runs/20261207_random_exp1_3/diagnostics/network_p/网络对照.md) 比较了将 0.05 用作小世界重连概率和独立节点对连边概率的结果。[阈值扫描](outputs/threshold_scan/) 记录了计算论文图 5 的独立实验。
+- 引用原模型时使用 Ng 与 Carley 的论文。引用本仓库的重建代码或模拟数据时，请注明复现作者 `Decade-rider` 及所用提交。GitHub 的 “Cite this repository” 可读取[软件引用信息](CITATION.cff)。
+
+本项目的复现代码及配套软件文档采用 MIT 许可证。分发代码或其实质性部分时，请保留版权声明与许可文本。[LICENSE](LICENSE)

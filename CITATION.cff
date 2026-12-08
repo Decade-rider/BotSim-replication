@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "Please cite this software when using the reconstruction or its simulation results. Cite Ng and Carley (2026) for the original BotSim model."
+title: "BotSim 计算复现"
+type: software
+license: MIT
+authors:
+  - name: Decade-rider
+references:
+  - type: article
+    title: "BotSim: Mitigating the Formation of Conspiratorial Societies with Useful Bots"
+    authors:
+      - family-names: Ng
+        given-names: Lynnette Hui Xian
+      - family-names: Carley
+        given-names: Kathleen M.
+    journal: Journal of Artificial Societies and Social Simulation
+    year: 2026
+    volume: 29
+    issue: 1
+    doi: 10.18564/jasss.5881

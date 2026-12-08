@@ -1,0 +1,25 @@
+--- a/botsim/model.py
++++ b/botsim/model.py
+@@ -106,9 +106,8 @@
+     # 阶段 1：信息生成
+     # ------------------------------------------------------------------ #
+     def generate(self) -> None:
+-        """人类原创一条，坏机器人和好机器人原创两条，纠错机器人只处理来信。"""
+-        # 每个智能体仍抽取一次生成概率，与同种子的旧规则和消融实验配对。
+-        if self.model.rng.random() >= self.model.p_g or self.kind == IC_BOT:
++        """以概率 P_g 生成 1 条（人类）或 2 条（机器人）与自身类型一致的信息。"""
++        if self.model.rng.random() >= self.model.p_g:
+             return
+         batch_size = 1 if self.is_human else 2
+         for sequence in range(batch_size):
+--- a/scripts/run_experiments.py
++++ b/scripts/run_experiments.py
+@@ -91,7 +91,7 @@
+             "flip_rule", "flip_resets_counts", "flip_oneway",
+         )},
+         "msg_budget": budget,
+-        "ic_generates_originals": False,
++        "ic_generates_originals": True,
+         "stop_reason": reason,
+         "n_h": m.n_h,
+         "alpha1": m.alpha1,

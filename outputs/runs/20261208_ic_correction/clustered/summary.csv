@@ -1,0 +1,4 @@
+experiment,runs,bad_human_majority_tick_events,bad_human_majority_tick_mean,all_bad_tick_events,all_bad_tick_mean
+exp1_vary_bad_bots,150,150,10.846666666666666,150,20.826666666666668
+exp2_vary_ic_bots,225,225,13.822222222222223,3,23.666666666666668
+exp3_vary_good_bots,300,300,14.116666666666667,27,37.592592592592595
